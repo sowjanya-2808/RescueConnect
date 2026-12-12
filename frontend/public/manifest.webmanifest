@@ -1,0 +1,9 @@
+{
+  "name": "RescueConnect — Smart Emergency & Offline Assistance",
+  "short_name": "RescueConnect",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#0f4c81",
+  "description": "Emergency resource finder, shelter tracker, blood donor network, and offline disaster reporting."
+}
