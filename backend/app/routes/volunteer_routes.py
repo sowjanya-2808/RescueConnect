@@ -59,7 +59,16 @@ def list_volunteers():
         sql += " AND availability_status = %s"
         params.append(status)
 
-    sql += " ORDER BY FIELD(availability_status, 'Available', 'On Mission', 'Unavailable'), full_name ASC"
+    sql += """
+    ORDER BY
+        CASE availability_status
+            WHEN 'Available' THEN 1
+            WHEN 'On Mission' THEN 2
+            WHEN 'Unavailable' THEN 3
+            ELSE 4
+        END,
+        full_name ASC
+"""
     rows = query_all(sql, tuple(params))
     return jsonify({"volunteers": [_serialize_volunteer(r) for r in rows], "count": len(rows)}), 200
 
@@ -138,7 +147,24 @@ def list_tasks():
         sql += " AND LOWER(vt.city) LIKE %s"
         params.append(f"%{city.lower()}%")
 
-    sql += " ORDER BY FIELD(vt.status, 'Open', 'Assigned', 'In Progress', 'Completed'), FIELD(vt.urgency, 'Critical', 'High', 'Medium', 'Low'), vt.created_at DESC"
+    sql += """
+    ORDER BY
+        CASE vt.status
+            WHEN 'Open' THEN 1
+            WHEN 'Assigned' THEN 2
+            WHEN 'In Progress' THEN 3
+            WHEN 'Completed' THEN 4
+            ELSE 5
+        END,
+        CASE vt.urgency
+            WHEN 'Critical' THEN 1
+            WHEN 'High' THEN 2
+            WHEN 'Medium' THEN 3
+            WHEN 'Low' THEN 4
+            ELSE 5
+        END,
+        vt.created_at DESC
+"""
     rows = query_all(sql, tuple(params))
     return jsonify({"tasks": [_serialize_task(r) for r in rows], "count": len(rows)}), 200
 
