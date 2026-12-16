@@ -1,30 +1,38 @@
-import pymysql
-from pymysql.cursors import DictCursor
+
+import psycopg
+from psycopg.rows import dict_row
 from flask import current_app
 
 
 class DatabaseConnectionError(Exception):
-    """Raised when the MySQL database cannot be reached or queried."""
+    """Raised when the PostgreSQL database cannot be reached."""
 
 
 def get_db_connection():
     try:
-        return pymysql.connect(
-            host=current_app.config["MYSQL_HOST"],
-            port=current_app.config["MYSQL_PORT"],
-            user=current_app.config["MYSQL_USER"],
-            password=current_app.config["MYSQL_PASSWORD"],
-            database=current_app.config["MYSQL_DATABASE"],
-            charset="utf8mb4",
-            cursorclass=DictCursor,
-            connect_timeout=5,
-            read_timeout=10,
-            write_timeout=10,
-            autocommit=False,
+        database_url = current_app.config.get("DATABASE_URL")
+
+        if database_url:
+            return psycopg.connect(
+                database_url,
+                row_factory=dict_row,
+                connect_timeout=10,
+            )
+
+        return psycopg.connect(
+            host=current_app.config["DB_HOST"],
+            port=current_app.config["DB_PORT"],
+            dbname=current_app.config["DB_NAME"],
+            user=current_app.config["DB_USER"],
+            password=current_app.config["DB_PASSWORD"],
+            sslmode=current_app.config["DB_SSLMODE"],
+            row_factory=dict_row,
+            connect_timeout=10,
         )
-    except pymysql.MySQLError as exc:
+
+    except psycopg.Error as exc:
         raise DatabaseConnectionError(
-            f"Unable to connect to MySQL database '{current_app.config['MYSQL_DATABASE']}': {exc}"
+            f"Unable to connect to PostgreSQL database: {exc}"
         ) from exc
 
 
@@ -50,15 +58,24 @@ def query_one(sql, params=None):
 
 def execute_query(sql, params=None, return_last_id=False):
     conn = get_db_connection()
+
     try:
         with conn.cursor() as cursor:
-            affected = cursor.execute(sql, params or ())
-            last_id = cursor.lastrowid
+            if return_last_id:
+                cursor.execute(sql + " RETURNING id", params or ())
+                row = cursor.fetchone()
+                result = row["id"] if row else None
+            else:
+                cursor.execute(sql, params or ())
+                result = cursor.rowcount
+
         conn.commit()
-        return last_id if return_last_id else affected
+        return result
+
     except Exception:
         conn.rollback()
         raise
+
     finally:
         conn.close()
 
