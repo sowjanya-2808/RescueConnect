@@ -52,7 +52,17 @@ def list_resources():
         sql += " AND (LOWER(name) LIKE %s OR LOWER(location) LIKE %s OR LOWER(city) LIKE %s OR LOWER(description) LIKE %s)"
         params.extend([like_term, like_term, like_term, like_term])
 
-    sql += " ORDER BY FIELD(availability_status, 'Available', 'Limited', 'Full', 'Unavailable'), name ASC"
+    sql += """
+    ORDER BY
+        CASE availability_status
+            WHEN 'Available' THEN 1
+            WHEN 'Limited' THEN 2
+            WHEN 'Full' THEN 3
+            WHEN 'Unavailable' THEN 4
+            ELSE 5
+        END,
+        name ASC
+    """
     rows = query_all(sql, tuple(params))
     return jsonify({"resources": [_serialize_resource(r) for r in rows], "count": len(rows)}), 200
 
