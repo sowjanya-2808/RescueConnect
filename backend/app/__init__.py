@@ -33,6 +33,17 @@ def create_app(config_class=Config):
         return jsonify({"error": "Unauthorized", "message": "Session expired. Please log in again."}), 401
 
     @app.errorhandler(DatabaseConnectionError)
+def _handle_db_error(err):
+    return (
+        jsonify(
+            {
+                "error": "Database Unavailable",
+                "message": str(err),
+                "hint": "Check your Supabase PostgreSQL connection settings.",
+            }
+        ),
+        503,
+    )
     def _handle_db_error(err):
         return (
             jsonify(
