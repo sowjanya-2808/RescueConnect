@@ -8,15 +8,37 @@ import { apiRequest } from "../services/api";
 import { getCachedDataset, setCachedDataset } from "../services/offlineDb";
 import { useOnlineStatus } from "../services/useOnlineStatus";
 
+
 function createColorIcon(color, label) {
   return L.divIcon({
     className: "rescue-custom-marker",
-    html: `<div style="background:${color};color:#fff;width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:12px;border:2px solid #ffffff;box-shadow:0 2px 6px rgba(0,0,0,0.35);">${label}</div>`,
-    iconSize: [28, 28],
-    iconAnchor: [14, 14],
-    popupAnchor: [0, -14],
+    html: `
+      <div style="
+        width: 36px;
+        height: 36px;
+        background: ${color};
+        border: 2px solid #ffffff;
+        border-radius: 50% 50% 50% 0;
+        transform: rotate(-45deg);
+        box-shadow: 0 3px 7px rgba(0,0,0,0.35);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      ">
+        <span style="
+          color: #ffffff;
+          font-size: 14px;
+          font-weight: 800;
+          transform: rotate(45deg);
+        ">${label}</span>
+      </div>
+    `,
+    iconSize: [36, 36],
+    iconAnchor: [18, 36],
+    popupAnchor: [0, -34],
   });
 }
+
 
 const CATEGORY_COLORS = {
   Hospital: { color: "#1d4ed8", short: "H" },
